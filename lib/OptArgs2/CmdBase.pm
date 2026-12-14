@@ -433,10 +433,18 @@ sub parse {
                     $result = [ $arg->greedy ? @$source : shift @$source ];
                 }
                 elsif ( $isa eq 'HashRef' ) {
-                    $result = {
-                        map { split /=/, $_ } split /,/,
-                        $arg->greedy ? @$source : shift @$source
-                    };
+                    my @src = $arg->greedy ? @$source : shift @$source;
+                    $result = {};
+                    foreach my $src (@src) {
+                        if ( $src =~ m/^([^=]+)=([^=]+)$/ ) {
+                            $result->{$1} = $2;
+                        }
+                        else {
+                            $reason //=
+                              [ 'InvalidHashRef', "invalid $name: $src" ];
+                            last;
+                        }
+                    }
                 }
                 else {
                     $result = $arg->greedy ? "@$source" : shift @$source;

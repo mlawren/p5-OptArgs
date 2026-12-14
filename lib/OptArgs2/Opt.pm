@@ -8,7 +8,7 @@ my %isa2name = (
     'Bool'     => '',
     'Counter'  => '',
     'Flag'     => '',
-    'HashRef'  => 'Str',
+    'HashRef'  => 'Key=Val',
     'Int'      => 'Int',
     'Input'    => 'Str',
     'Num'      => 'Num',

@@ -5,7 +5,7 @@ use parent 'OptArgs2::OptArgBase';
 
 my %isa2name = (
     'ArrayRef' => 'Str',
-    'HashRef'  => 'Str',
+    'HashRef'  => 'Key=Val',
     'Input'    => 'Str',
     'Int'      => 'Int',
     'Num'      => 'Num',
