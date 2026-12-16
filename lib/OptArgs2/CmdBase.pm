@@ -459,19 +459,29 @@ sub parse {
                 }
                 elsif ( $isa eq 'Input' ) {
                     my $enc = $arg->encoding;
-                    tie $optargs->{$name}, 'OptArgs2::CODEREF', $optargs,
-                      $name, $result eq '-'
-                      ? sub {
-                        binmode STDIN, $enc;
-                        local $/;
-                        <STDIN>;
-                      }
-                      : sub {
-                        open my $fh, '<', $result
-                          or die sprintf "open(%s): %s\n", $result, $!;
-                        binmode $fh, $enc;
-                        local $/;
-                        <$fh>;
+                    if ( $result eq '-' ) {
+                        if ( $arg->required and -t STDIN ) {
+                            $reason //= ['ArgRequired'];
+                        }
+                        else {
+                            tie $optargs->{$name}, 'OptArgs2::CODEREF',
+                              $optargs, $name, sub {
+                                binmode STDIN, $enc;
+                                local $/;
+                                <STDIN>;
+                              };
+                        }
+                    }
+                    else {
+                        # TODO: check file exists
+                        tie $optargs->{$name}, 'OptArgs2::CODEREF', $optargs,
+                          $name, sub {
+                            open my $fh, '<', $result
+                              or die sprintf "open(%s): %s\n", $result, $!;
+                            binmode $fh, $enc;
+                            local $/;
+                            <$fh>;
+                        }
                     }
                 }
                 else {
